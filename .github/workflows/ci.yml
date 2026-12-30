@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ['3.11', '3.12']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Bytecode compilation check
+        run: python -m compileall -q src
+
+      - name: Lint with flake8
+        run: flake8 src tests examples --max-line-length=120 --extend-ignore=E203,W503
+
+      - name: Static type check with mypy
+        run: mypy src
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Verify CLI subcommands
+        run: |
+          python -m cyclomera.cli design --preset cyclosporine_like --seed 7
+          python -m cyclomera.cli screen --target kras_sos1 --generations 6 --pop-size 12 --seed 7
+          python -m cyclomera.cli synthesize --preset cyclosporine_like --temp-c 75
+          python -m cyclomera.cli plc-audit --steps 60
+          python -m cyclomera.cli gmp-release --preset cyclosporine_like
+          python -m cyclomera.cli calibrate --seed 7
+          python -m cyclomera.cli uq --samples 16 --seed 7
+          python -m cyclomera.cli demo --preset kras_stapled --seed 7
+
+      - name: Run standalone examples
+        run: |
+          python examples/run_chameleonic_permeability.py
+          python examples/run_ppi_nsga2_design.py
+          python examples/run_flow_spps_and_plc_twin.py
+          python examples/run_gmp_pat_and_sobol_uq.py
