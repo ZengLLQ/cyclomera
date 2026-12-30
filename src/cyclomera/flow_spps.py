@@ -452,7 +452,7 @@ def simulate_prep_rphplc_purification(
         area = float(trapezoid(raw, t))
         if area <= 1e-15:
             return np.zeros_like(t)
-        return raw * (mass_mg / area)
+        return np.asarray(raw * (mass_mg / area), dtype=float)
 
     c_tar = _langmuir_emg_peak(t_grid, t_r_target, 0.42 * overload, -0.35, target_load_mg)
     c_del = _langmuir_emg_peak(t_grid, t_r_del, 0.46 * overload, -0.25, deletion_load_mg)

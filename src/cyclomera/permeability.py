@@ -122,7 +122,7 @@ def lipid_bilayer_dielectric(z_a: np.ndarray, cfg: BilayerProfileConfig) -> np.n
     """
     abs_z = np.abs(z_a)
     sig = 0.5 * (1.0 + np.tanh((abs_z - cfg.headgroup_center_a) / cfg.transition_width_a))
-    return MEMBRANE_DIELECTRIC + (WATER_DIELECTRIC - MEMBRANE_DIELECTRIC) * sig
+    return np.asarray(MEMBRANE_DIELECTRIC + (WATER_DIELECTRIC - MEMBRANE_DIELECTRIC) * sig, dtype=float)
 
 
 def bilayer_diffusivity(

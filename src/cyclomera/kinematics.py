@@ -89,7 +89,7 @@ class ClosedConformation:
 
 def wrap_angle(angle: np.ndarray) -> np.ndarray:
     """Wrap torsion angles into ``[-pi, pi)``."""
-    return (angle + np.pi) % (2.0 * np.pi) - np.pi
+    return np.asarray((angle + np.pi) % (2.0 * np.pi) - np.pi, dtype=float)
 
 
 def place_atom_nerf(
@@ -131,7 +131,7 @@ def place_atom_nerf(
     dy = bond_length * sin_theta * float(np.cos(dihedral))
     dz = bond_length * sin_theta * float(np.sin(dihedral))
 
-    return c + dx * bc_unit + dy * m_unit + dz * n_unit
+    return np.asarray(c + dx * bc_unit + dy * m_unit + dz * n_unit, dtype=float)
 
 
 def build_backbone_coordinates(
